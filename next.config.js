@@ -3,4 +3,18 @@ const withNextra = require('nextra')({
   themeConfig: './theme.config.tsx',
 })
 
-module.exports = withNextra()
+const originalConfig = withNextra()
+
+module.exports = {
+  ...originalConfig,
+  async headers() {
+    const prev = originalConfig.headers ? await originalConfig.headers() : [];
+    return [...prev, {
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "ALLOWALL" },
+        { key: "Content-Security-Policy", value: "frame-ancestors *" },
+      ],
+    }];
+  },
+};
